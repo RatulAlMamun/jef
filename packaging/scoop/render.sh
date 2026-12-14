@@ -7,6 +7,17 @@
 # Its checkver and autoupdate let Scoop's tooling find later releases on its own too.
 set -euo pipefail
 
+# the file names in a zip: unzip when it is there (not in every Git for Windows), else Python
+zip_names() {
+    if command -v unzip >/dev/null; then
+        unzip -Z1 "$1"
+    else
+        local py
+        py=$(command -v python3 || command -v python) || { echo "need unzip or python to read $1" >&2; return 1; }
+        "$py" -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$1" | tr -d '\r'
+    fi
+}
+
 version=${1:?usage: render.sh <version> <zip> <url> <out file>}
 zip=${2:?zip}
 url=${3:?url}
@@ -17,7 +28,7 @@ if command -v sha256sum >/dev/null; then
 else
     sha=$(shasum -a 256 "$zip" | cut -d' ' -f1)
 fi
-unzip -Z1 "$zip" | grep -qx 'jef.exe' || { echo "jef.exe is not at the top of $zip" >&2; exit 1; }
+zip_names "$zip" | grep -x 'jef.exe' >/dev/null || { echo "jef.exe is not at the top of $zip" >&2; exit 1; }
 
 mkdir -p "$(dirname "$out")"
 cat > "$out" <<EOF

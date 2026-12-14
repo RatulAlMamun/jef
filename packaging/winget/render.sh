@@ -8,6 +8,17 @@
 # (manifests/s/ShateelAhmed/jef/<version>/).
 set -euo pipefail
 
+# the file names in a zip: unzip when it is there (not in every Git for Windows), else Python
+zip_names() {
+    if command -v unzip >/dev/null; then
+        unzip -Z1 "$1"
+    else
+        local py
+        py=$(command -v python3 || command -v python) || { echo "need unzip or python to read $1" >&2; return 1; }
+        "$py" -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$1" | tr -d '\r'
+    fi
+}
+
 version=${1:?usage: render.sh <version> <zip> <url> <out dir>}
 zip=${2:?zip}
 url=${3:?url}
@@ -22,7 +33,7 @@ else
 fi
 sha=$(printf '%s' "$sha" | tr '[:lower:]' '[:upper:]')
 # where jef.exe sits inside the zip (dist puts it at the top, but do not rely on that)
-exe=$(unzip -Z1 "$zip" | grep -E '(^|/)jef\.exe$' | head -n 1)
+exe=$(zip_names "$zip" | grep -E '(^|/)jef\.exe$' | head -n 1)
 [ -n "$exe" ] || { echo "no jef.exe in $zip" >&2; exit 1; }
 exe=${exe//\//\\}
 
