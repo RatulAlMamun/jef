@@ -30,7 +30,7 @@ These go before or after the command:
 
 - `-d, --directory DIR`: target directory (overrides the config file and `JEF_TARGET_DIR`).
 - `-m, --repo REPOS`: only these repositories.
-- `-j, --jobs N`: repositories processed at once. Default: number of CPUs for `fetch`, `find`, `status`, `merged` and `sync`; 1 for the rest.
+- `-j, --jobs N`: repositories processed at once. Default: number of CPUs for `fetch`, `find`, `compare`, `status`, `merged` and `sync`; 1 for the rest.
 - `--no-color`, `--no-progress`, `-h, --help`, `-V, --version`.
 
 ## Commands
@@ -49,6 +49,7 @@ These go before or after the command:
 | `jef merge --abort [-n]` | Abort the merge in progress wherever there is one. | Yes |
 | `jef rebase <branch> <onto> [-p] [-n] [-y]` | Rebase `<branch>` onto `<onto>` where both exist; a failed rebase is aborted and leaves that repository unchanged. `-p` force-pushes with `--force-with-lease`. Asks first. | Yes, rewrites history |
 | `jef sync [-r] [-n] [-y]` | Pull the default branch, bring it into every other local branch (merge, or rebase with `-r`), then push branches that are on origin (`-r` force-pushes with lease). Asks first. Needs `default_branch`. | Yes |
+| `jef compare <branch> [base] [-n]` | Open a browser tab with the git host's compare page (changes in `<branch>` against `base`) wherever origin has both branches. `base` defaults to `default_branch`, else origin's HEAD branch, else main, else master. `-n` prints the URLs. Self-hosted servers whose name doesn't say github/gitlab/bitbucket need a `[forges]` entry. Use `-n` unless the user asked for tabs to open. | Opens browser tabs |
 | `jef delete <branch> [-r] [-n] [-y]` | Delete the local branch; `-r` also deletes it on origin. Refuses the default branch. Asks first. | Yes, destructive |
 | `jef merged [-l\|-r]` | List branches already merged into `default_branch` (local and origin by default). Protected branches are never listed. Fetches origin first. Needs `default_branch`. | No |
 | `jef merged -D [-n] [-y] [--include-empty]` | Delete those merged branches. `--include-empty` also deletes branches with no commits of their own. Asks first. | Yes, destructive |
@@ -76,6 +77,9 @@ skip_dirs = ["archived"]                      # directories every command ignore
 
 [migrate]                                     # commands for jef migrate, by directory name
 order-service = "docker exec order-app php artisan migrate --force"
+
+[forges]                                      # git host kind for jef compare, by host name
+"git.example.com" = "gitlab"
 ```
 
 If a command fails with exit 1 because `default_branch` or `[migrate]` is missing, tell the user which key to add rather than editing their config without asking.

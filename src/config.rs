@@ -35,6 +35,9 @@ pub struct Config {
     /// `jef migrate` commands, by repository directory name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub migrate: BTreeMap<String, String>,
+    /// Git host kinds for `jef compare`, by host name (`github`, `gitlab` or `bitbucket`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub forges: BTreeMap<String, String>,
 }
 
 /// The commented template written by `config init` and `config edit` (parses to an empty config).
@@ -59,6 +62,11 @@ pub const TEMPLATE: &str = r#"# jef configuration (TOML). Every key is optional.
 # skipped. Commands get no terminal input (for Docker use "docker exec <container> ..." without -it).
 # [migrate]
 # order-service = "docker exec order-app php artisan migrate --force"
+
+# The kind of git host for `jef compare` (github, gitlab or bitbucket), by host name.
+# github.com, bitbucket.org and hosts with "gitlab" in their name are recognised without it.
+# [forges]
+# "git.example.com" = "gitlab"
 "#;
 
 impl Config {
@@ -308,6 +316,7 @@ pub fn config_from_env(vars: &BTreeMap<String, String>) -> Result<Config> {
         protected_branches: parse_env_list("PROTECTED_BRANCHES", get("PROTECTED_BRANCHES"))?,
         skip_dirs: parse_env_list("SKIP_DIRS", get("SKIP_DIRS"))?,
         migrate: parse_migrate_cmds(get("MIGRATE_CMDS"))?,
+        forges: BTreeMap::new(),
     })
 }
 

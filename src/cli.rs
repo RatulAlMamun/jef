@@ -137,6 +137,8 @@ pub fn parse_jobs(value: &str) -> Result<usize, String> {
 pub enum Command {
     /// Check out a local branch in every repository that has it
     Checkout(CheckoutArgs),
+    /// Open the git host's page comparing a branch against a base branch, in every repository
+    Compare(CompareArgs),
     /// Delete a branch locally (and optionally on the remote) in every repository
     Delete(DeleteArgs),
     /// Run a command in every repository
@@ -176,6 +178,7 @@ impl Command {
     pub fn name(&self) -> &'static str {
         match self {
             Command::Checkout(_) => "checkout",
+            Command::Compare(_) => "compare",
             Command::Delete(_) => "delete",
             Command::Exec(_) => "exec",
             Command::Fetch => "fetch",
@@ -200,6 +203,7 @@ impl Command {
         match self {
             Command::Fetch
             | Command::Find(_)
+            | Command::Compare(_)
             | Command::Status(_)
             | Command::Merged(_)
             | Command::Sync(_) => cpus(),
@@ -303,6 +307,18 @@ pub struct MigrateArgs {
     /// Only repositories that have BRANCH checked out
     #[arg(short = 'b', long = "branch", value_name = "BRANCH")]
     pub branch: Option<String>,
+}
+
+#[derive(Debug, Args)]
+pub struct CompareArgs {
+    /// Branch whose changes to show
+    pub branch: String,
+    /// Branch to compare against (default: default_branch from the config, else each
+    /// repository's origin HEAD branch, else main, else master)
+    pub base: Option<String>,
+    /// Print the URLs without opening them
+    #[arg(short = 'n', long = "dry-run")]
+    pub dry_run: bool,
 }
 
 #[derive(Debug, Args)]

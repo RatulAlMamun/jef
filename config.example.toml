@@ -22,3 +22,8 @@ skip_dirs = ["archived"]
 # "docker exec <container> ..." without -it.
 [migrate]
 order-service = "docker exec order-app php artisan migrate --force"
+
+# The kind of git host for `jef compare` (github, gitlab or bitbucket), by host name.
+# github.com, bitbucket.org and hosts with "gitlab" in their name are recognised without it.
+[forges]
+"git.example.com" = "gitlab"

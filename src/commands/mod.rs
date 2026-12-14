@@ -1,6 +1,7 @@
 //! One module per subcommand, each with a `run` function, and the dispatcher.
 
 pub mod checkout;
+pub mod compare;
 pub mod completions;
 pub mod config;
 pub mod delete;
@@ -29,6 +30,7 @@ pub fn dispatch(cli: &Cli) -> Result<()> {
         Command::Config(args) => config::run(&cli.global, args),
         Command::Completions(args) => completions::run(args),
         Command::Checkout(args) => checkout::run(&ctx()?, args),
+        Command::Compare(args) => compare::run(&ctx()?, args),
         Command::Delete(args) => delete::run(&ctx()?, args),
         Command::Exec(args) => exec::run(&ctx()?, args),
         Command::Fetch => fetch::run(&ctx()?),

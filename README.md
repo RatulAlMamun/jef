@@ -208,10 +208,11 @@ Location:
 
 Keys:
 - `target_dir`: the directory whose repositories jef works on. `~` is expanded.
-- `default_branch`: used by `sync`, `merged` and `delete`. Without it those commands exit with an error.
+- `default_branch`: used by `sync`, `merged` and `delete`. Without it those commands exit with an error. `compare` uses it as the default base when set.
 - `protected_branches`: branch names or glob patterns that `merged` never lists or deletes. The default branch and origin's HEAD branch are always protected.
 - `skip_dirs`: directory names every command skips (exact names).
 - `[migrate]`: one command per repository directory name, used by `migrate`.
+- `[forges]`: the kind of git host (`github`, `gitlab` or `bitbucket`) by host name, used by `compare`. Only needed for hosts whose name doesn't say it: `github.com`, `bitbucket.org` and hosts with `gitlab` in their name are recognised.
 
 Example (see also [config.example.toml](config.example.toml)):
 
@@ -223,12 +224,16 @@ skip_dirs = ["archived"]
 
 [migrate]
 order-service = "docker exec order-app php artisan migrate --force"
+
+[forges]
+"git.example.com" = "gitlab"
 ```
 
 Environment variables:
 - `JEF_TARGET_DIR`: the target directory, overriding `target_dir`. `-d` overrides both.
 - `JEF_CONFIG`: the config file to use instead of the default location.
 - `NO_COLOR`: any non-empty value turns colour off.
+- `JEF_BROWSER`: the program `compare` opens URLs with, instead of the system default.
 
 Config commands:
 - `jef config path`: print the config file path.
@@ -250,7 +255,7 @@ These work before or after the command, for every command:
   jef status --repo=api --repo=web
   ```
   An unknown name is a usage error (exit 2) that is reported before anything runs.
-- `-j, --jobs N`: process up to N repositories at once. The default is the number of CPUs for `fetch`, `find`, `status`, `merged` and `sync`, and 1 for every other command. Output is always printed in repository order.
+- `-j, --jobs N`: process up to N repositories at once. The default is the number of CPUs for `fetch`, `find`, `compare`, `status`, `merged` and `sync`, and 1 for every other command. Output is always printed in repository order.
 - `--no-color`: never colour the output.
 - `--no-progress`: never show the progress line. On a terminal, jef shows a spinner, a bar and the repositories being worked on (`⠹ [██████░░░░░░░░░░░░░░] 3/10 api, web`) on stderr while it works, and clears it before printing anything. It is never shown when stderr is not a terminal.
 - `-h, --help` and `-V, --version`.
@@ -266,6 +271,7 @@ Most commands print a banner, a `Working directory <name>` header per repository
 | Command | What it does |
 |---|---|
 | [`checkout`](#checkout) | Check out a branch in every repository that has it, or create one with `-b` |
+| [`compare`](#compare) | Open the git host's compare page for a branch in every repository |
 | [`delete`](#delete) | Delete a branch locally, and on origin with `-r` |
 | [`exec`](#exec) | Run any command in every repository |
 | [`fetch`](#fetch) | Fetch and prune every repository |
@@ -287,6 +293,24 @@ jef checkout <branch>
 jef checkout -b <new_branch> <base>
 ```
 Checks out `<branch>` in every repository that has it. With `-b`, creates `<new_branch>` from `<base>` in each repository and checks it out. Without `-m`, a picker opens so you can choose the repositories; it needs a terminal.
+
+### compare
+```sh
+jef compare <branch> [base] [-n]
+```
+Opens a browser tab with the git host's compare page, showing the changes in `<branch>` against `[base]`, for every repository whose origin has both branches. Without `[base]`, it uses `default_branch` from the config, else each repository's origin HEAD branch, else `main`, else `master`. `-n` prints the URLs instead of opening them. GitHub, GitLab and Bitbucket are supported; name a self-hosted server in `[forges]` when its host name doesn't say which it is.
+```sh
+jef compare feature/login -n
+```
+```text
+Working directory api
+Would open https://github.com/acme/api/compare/main...feature/login
+
+Working directory billing
+Skipped: feature/login is not on origin
+
+Summary: 1 done, 0 failed, 1 skipped
+```
 
 ### delete
 ```sh

@@ -6,6 +6,7 @@ All notable changes to jef are listed here. The format follows [Keep a Changelog
 
 ### Added
 
+- `jef compare <branch> [base]` opens the git host's compare page (GitHub, GitLab or Bitbucket) for the branch in every repository whose origin has both branches; `-n` prints the URLs. A new `[forges]` config table names the kind of self-hosted servers, and `JEF_BROWSER` picks the program that opens URLs.
 - An Agent Skill (`skills/jef/SKILL.md`) that teaches AI coding agents to use jef safely: read-only commands first, `--dry-run` before changes, and `--yes` only after the user approves.
 
 ## 1.0.0 - 2026-11-30

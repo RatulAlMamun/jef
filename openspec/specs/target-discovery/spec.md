@@ -223,7 +223,7 @@ jef SHALL read its configuration from the first of: the path in `JEF_CONFIG` whe
 - **THEN** the command runs with no configured values and no error is printed
 
 ### Requirement: Configuration keys
-The configuration file SHALL accept the keys `target_dir` (string; a leading `~` is expanded), `default_branch` (string), `protected_branches` and `skip_dirs` (arrays of strings), and the `[migrate]` table mapping repository directory names to shell commands. Any other key, at top level or inside a table, SHALL be an error that names the key and exits 1.
+The configuration file SHALL accept the keys `target_dir` (string; a leading `~` is expanded), `default_branch` (string), `protected_branches` and `skip_dirs` (arrays of strings), the `[migrate]` table mapping repository directory names to shell commands, and the `[forges]` table mapping git host names to `github`, `gitlab` or `bitbucket`. Any other key, at top level or inside a table, SHALL be an error that names the key and exits 1.
 
 #### Scenario: Unknown key
 - **WHEN** the file contains `targetdir = "x"`
@@ -232,6 +232,10 @@ The configuration file SHALL accept the keys `target_dir` (string; a leading `~`
 #### Scenario: Values used
 - **WHEN** the file sets `default_branch = "trunk"`
 - **THEN** commands that need the default branch use `trunk`
+
+#### Scenario: Forges table
+- **WHEN** the file sets `forges = { "git.example.com" = "gitlab" }`
+- **THEN** `jef compare` builds GitLab compare URLs for repositories on `git.example.com`
 
 ### Requirement: Config subcommands
 `jef config path` SHALL print the configuration file path. `jef config show` SHALL print the effective configuration as TOML. `jef config edit` SHALL open the file in `$VISUAL`, else `$EDITOR`, else `vi` (`notepad` on Windows), first creating it from the commented template when it is missing. No config subcommand SHALL need a target directory.
@@ -264,7 +268,7 @@ The configuration file SHALL accept the keys `target_dir` (string; a leading `~`
 - **THEN** the written file has `skip_dirs = ["archived", "playground"]` and an `[migrate]` entry `alpha = "make migrate"`
 
 ### Requirement: Parallel jobs option
-The global `-j`/`--jobs N` option SHALL accept a positive integer, before or after the subcommand; any other value, or a missing value, SHALL be a usage error (exit 2). Commands that run per repository SHALL use up to N repositories at once and print their output in repository order. The default SHALL be the number of CPUs for `fetch`, `find`, `status`, `merged` and `sync`, and 1 for every other command.
+The global `-j`/`--jobs N` option SHALL accept a positive integer, before or after the subcommand; any other value, or a missing value, SHALL be a usage error (exit 2). Commands that run per repository SHALL use up to N repositories at once and print their output in repository order. The default SHALL be the number of CPUs for `fetch`, `find`, `compare`, `status`, `merged` and `sync`, and 1 for every other command.
 
 #### Scenario: Option after the subcommand
 - **WHEN** `jef pull main -j 2` is run
