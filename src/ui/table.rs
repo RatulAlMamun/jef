@@ -52,7 +52,7 @@ impl Cell {
         self.spans.iter().map(|s| s.text.chars().count()).sum()
     }
 
-    fn render(&self, color: bool) -> String {
+    pub(crate) fn render(&self, color: bool) -> String {
         self.spans
             .iter()
             .map(|s| color::paint_if(color, s.style, &s.text))

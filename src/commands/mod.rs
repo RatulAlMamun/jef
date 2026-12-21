@@ -44,6 +44,6 @@ pub fn dispatch(cli: &Cli) -> Result<()> {
         Command::Stash(args) => stash::run(&ctx()?, args),
         Command::Status(args) => status::run(&ctx()?, args),
         Command::Sync(args) => sync::run(&ctx()?, args),
-        Command::Which => which::run(&ctx()?),
+        Command::Which(args) => which::run(&ctx()?, args),
     }
 }

@@ -336,7 +336,7 @@ impl Fixture {
 }
 
 /// Variables that must not leak in from the developer's environment.
-const REMOVED_ENV: [&str; 8] = [
+const REMOVED_ENV: [&str; 10] = [
     "JEF_TARGET_DIR",
     "XDG_CONFIG_HOME",
     "VISUAL",
@@ -345,6 +345,8 @@ const REMOVED_ENV: [&str; 8] = [
     "GIT_WORK_TREE",
     "GIT_CONFIG_GLOBAL",
     "GIT_INDEX_FILE",
+    "WT_SESSION",
+    "TERM_PROGRAM",
 ];
 
 /// A path as a TOML basic string (backslashes escaped for Windows).

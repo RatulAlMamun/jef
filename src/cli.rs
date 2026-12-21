@@ -166,7 +166,7 @@ pub enum Command {
     /// Pull the default branch and bring it into every other local branch, in every repository
     Sync(SyncArgs),
     /// Show the currently checked out branch of each repository
-    Which,
+    Which(WhichArgs),
     /// Show or change the configuration file
     Config(ConfigArgs),
     /// Print a shell completion script
@@ -192,7 +192,7 @@ impl Command {
             Command::Stash(_) => "stash",
             Command::Status(_) => "status",
             Command::Sync(_) => "sync",
-            Command::Which => "which",
+            Command::Which(_) => "which",
             Command::Config(_) => "config",
             Command::Completions(_) => "completions",
         }
@@ -412,6 +412,13 @@ pub struct StashClearArgs {
     /// Clear without asking for confirmation
     #[arg(short = 'y', long = "yes")]
     pub yes: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct WhichArgs {
+    /// Show a dashboard of each repository's branch, status and position against origin (not the same as 'jef status')
+    #[arg(short = 's', long = "status")]
+    pub status: bool,
 }
 
 #[derive(Debug, Args)]

@@ -285,7 +285,7 @@ Most commands print a banner, a `Working directory <name>` header per repository
 | [`stash`](#stash) | Stash, pop, clear or list stashes |
 | [`status`](#status) | Branch, origin position, changes, stashes and operation in progress, as one table |
 | [`sync`](#sync) | Bring every local branch up to date with the default branch |
-| [`which`](#which) | Show the branch each repository has checked out |
+| [`which`](#which) | Show the branch each repository has checked out; `-s` shows a status dashboard |
 
 ### checkout
 ```sh
@@ -484,14 +484,38 @@ Summary: 3 done, 0 failed, 0 skipped
 ### which
 ```sh
 jef which
+jef which -s    # or --status
 ```
-Shows the branch checked out in each repository.
+Shows the branch checked out in each repository. With `-s` it shows a dashboard instead: how many repositories are clean, modified or untracked, and each one's branch, status and position against origin. (`jef status` is the detailed table with stashes and operations; `jef which -s` is the summary.)
 ```text
 Repository  Branch
 api         main
 billing     main
 web         feature/login
 ```
+
+`jef which -s`:
+```text
+Workspace : ~/work/amazing
+Projects  : 3
+Clean     : 2
+Modified  : 1
+Untracked : 0
+
+┌─────────┬───────────────┬────────────┬────────────┐
+│ PROJECT │ BRANCH        │ STATUS     │ SYNC       │
+├─────────┼───────────────┼────────────┼────────────┤
+│ api     │ main          │ ✓ Clean    │ Up to date │
+│ billing │ main          │ ✓ Clean    │ Up to date │
+│ web     │ feature/login │ ! Modified │ ↑ 2        │
+└─────────┴───────────────┴────────────┴────────────┘
+
+Legend: ✓ Clean  ! Modified  ? Untracked  ✗ Conflict  ↑ Ahead  ↓ Behind
+```
+
+Every repository is counted once, in the first class that applies: `Conflict` (a conflicted file, or a merge, rebase, cherry-pick or revert in progress, counted as Modified in the summary), `Modified` (changed tracked files, even with untracked ones), `Untracked` (only untracked files), else `Clean`. SYNC compares the branch with `origin/<branch>` as last fetched (`No upstream` when origin does not have it, `-` on a detached HEAD). `which` never contacts the network, with or without `-s`; run `jef fetch` or `jef status -f` first for a fresh view.
+
+The dashboard's borders and symbols are Unicode only when the terminal can show them: a UTF-8 locale on Linux and macOS (`LC_ALL`, `LC_CTYPE` or `LANG`) with `TERM` not `dumb` or `linux`, or Windows Terminal or a `TERM_PROGRAM` terminal on Windows. Otherwise the same dashboard is printed in plain ASCII, with `+ - |` borders and words instead of symbols (`Ahead 2, Behind 3` for `↑ 2 ↓ 3`).
 
 ## Exit codes
 - `0`: success.

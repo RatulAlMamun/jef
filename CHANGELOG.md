@@ -2,6 +2,12 @@
 
 All notable changes to jef are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- `jef which -s` (`--status`) prints a dashboard instead of the branch table: a summary of how many repositories are clean, modified or untracked, a bordered table of each repository's branch, status and position against origin (`SYNC`), and a legend. Borders and symbols (`✓ ! ? ✗ ↑ ↓`) are Unicode only on a terminal that can show them; otherwise the same dashboard is printed in plain ASCII with words instead of symbols. `jef which` without the option is unchanged, and neither form makes network calls.
+
 ## 1.1.0 - 2026-12-14
 
 ### Added

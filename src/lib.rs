@@ -14,6 +14,7 @@ pub mod forge;
 pub mod git;
 pub mod out;
 pub mod parallel;
+pub mod repo_state;
 pub mod repos;
 pub mod ui;
 

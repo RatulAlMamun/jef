@@ -38,7 +38,7 @@ These go before or after the command:
 | Command | What it does | Changes things? |
 |---|---|---|
 | `jef status [-f]` | Branch, position against origin, local changes, stashes and merge/rebase/cherry-pick in progress, per repository. `-f` fetches first (otherwise no network). | No |
-| `jef which` | The checked-out branch of each repository. | No |
+| `jef which [-s]` | The checked-out branch of each repository. `-s` shows a dashboard instead: counts of clean, modified and untracked repositories, and each one's branch, status and position against origin (no network). | No |
 | `jef find <branch>` | Whether `<branch>` exists locally and on origin, per repository. | No |
 | `jef fetch` | `git fetch --all --prune` everywhere. | Remote-tracking refs only |
 | `jef pull <branch>` | Fetch and pull `<branch>` where origin has it. | Yes |
